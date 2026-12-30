@@ -1,0 +1,62 @@
+{% doc %}
+@param {section} panel - Source of layout settings.
+{% enddoc %}
+{% liquid
+  assign opt = panel.settings
+  assign desk = opt.columns_desktop | default: 3 | plus: 0
+  assign mid = desk | at_most: 3
+  if opt.layout_desktop == 'sidebar'
+    assign mid = desk | at_most: 2
+  endif
+  assign mobile = opt.columns_mobile | default: 'auto'
+  if mobile == 'auto'
+    assign mobile = desk | at_most: 2
+  endif
+  assign alignment = opt.content_alignment | default: 'start'
+  assign mobile_align = opt.alignment_mobile
+  if mobile_align == 'inherit' or mobile_align == blank
+    assign mobile_align = alignment
+  endif
+  assign ratio = opt.image_ratio
+  assign mobile_ratio = opt.image_ratio_mobile
+  if mobile_ratio == 'inherit' or mobile_ratio == blank
+    assign mobile_ratio = ratio
+  endif
+%}
+data-width="{{ opt.content_width | default: 'theme' }}"
+data-surface="{{ opt.surface | default: 'base' }}"
+data-desktop="{{ opt.layout_desktop }}"
+data-mobile="{{ opt.layout_mobile }}"
+data-order="{{ opt.order_mobile }}"
+data-gap="{{ opt.item_gap }}"
+data-size="{{ opt.heading_size }}"
+data-mobile-size="{{ opt.heading_size_mobile }}"
+data-columns="{{ opt.columns_mobile }}"
+data-vertical="{{ opt.vertical_alignment }}"
+data-position="{{ opt.image_position }}"
+data-height="{{ opt.height_desktop }}"
+{% if opt.show_on != blank %}data-show="{{ opt.show_on }}"{% endif %}
+{% if opt.animate %}data-animate{% endif %}
+style="
+  --cols: {{ desk }};
+  --mid-cols: {{ mid }};
+  --mobile-cols: {{ mobile }};
+  --align: {{ alignment }};
+  --align-mobile: {{ mobile_align }};
+  --ratio: {% render 'ratio', value: ratio %};
+  --mobile-ratio: {% render 'ratio', value: mobile_ratio %};
+  --fit: {{ opt.image_fit | default: 'cover' }};
+  --media: {{ opt.media_width | default: 50 }}%;
+  {% if opt.height_desktop == 'custom' %}--height: {{ opt.custom_height }}px;{% endif %}
+  {% if opt.logo_width_mobile %}--mobile-logo: {{ opt.logo_width_mobile }}px;{% endif %}
+  {% if opt.spacing_mode == 'custom' %}
+    --before: {{ opt.padding_top }}px;
+    --after: {{ opt.padding_bottom }}px;
+    --m-before: {{ opt.padding_top | times: 0.15 | round | times: 4 }}px;
+    --m-after: {{ opt.padding_bottom | times: 0.15 | round | times: 4 }}px;
+  {% endif %}
+  {% if opt.custom_mobile_spacing %}
+    --m-before: {{ opt.padding_top_mobile }}px;
+    --m-after: {{ opt.padding_bottom_mobile }}px;
+  {% endif %}
+"

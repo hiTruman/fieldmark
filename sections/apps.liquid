@@ -1,0 +1,141 @@
+<div class="wrap fm" {% render 'section-layout', panel: section %}>
+  {% for block in section.blocks %}
+    {% if block.type == '@app' %}
+      {% render block %}
+    {% else %}
+      <div {{ block.shopify_attributes }}>{{ block.settings.code }}</div>
+    {% endif %}
+  {% endfor %}
+</div>
+
+{% schema %}
+{
+  "name": "t:labels.apps",
+  "blocks": [
+    {
+      "type": "@app"
+    },
+    {
+      "type": "custom_liquid",
+      "name": "t:labels.custom_liquid",
+      "settings": [
+        {
+          "type": "liquid",
+          "id": "code",
+          "label": "t:labels.liquid_code"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "t:labels.apps"
+    }
+  ],
+  "settings": [
+    {
+      "type": "header",
+      "content": "t:design.layout"
+    },
+    {
+      "type": "select",
+      "id": "content_width",
+      "label": "t:design.content_width",
+      "default": "theme",
+      "options": [
+        {
+          "value": "theme",
+          "label": "t:choices.theme"
+        },
+        {
+          "value": "full",
+          "label": "t:choices.full"
+        },
+        {
+          "value": "narrow",
+          "label": "t:choices.narrow"
+        }
+      ]
+    },
+    {
+      "type": "header",
+      "content": "t:design.spacing"
+    },
+    {
+      "type": "select",
+      "id": "spacing_mode",
+      "label": "t:design.spacing_mode",
+      "default": "theme",
+      "options": [
+        {
+          "value": "theme",
+          "label": "t:choices.theme"
+        },
+        {
+          "value": "custom",
+          "label": "t:choices.custom"
+        }
+      ]
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "label": "t:design.padding_top",
+      "default": 40,
+      "min": 0,
+      "max": 160,
+      "step": 4,
+      "unit": "px",
+      "visible_if": "{{ section.settings.spacing_mode == 'custom' }}"
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "label": "t:design.padding_bottom",
+      "default": 40,
+      "min": 0,
+      "max": 160,
+      "step": 4,
+      "unit": "px",
+      "visible_if": "{{ section.settings.spacing_mode == 'custom' }}"
+    },
+    {
+      "type": "header",
+      "content": "t:design.mobile"
+    },
+    {
+      "type": "paragraph",
+      "content": "t:design.mobile_help"
+    },
+    {
+      "type": "checkbox",
+      "id": "custom_mobile_spacing",
+      "label": "t:design.custom_mobile_spacing",
+      "default": false,
+      "info": "t:design.mobile_spacing_help"
+    },
+    {
+      "type": "range",
+      "id": "padding_top_mobile",
+      "label": "t:design.padding_top_mobile",
+      "default": 24,
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "visible_if": "{{ section.settings.custom_mobile_spacing }}"
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom_mobile",
+      "label": "t:design.padding_bottom_mobile",
+      "default": 24,
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "visible_if": "{{ section.settings.custom_mobile_spacing }}"
+    }
+  ]
+}
+{% endschema %}

@@ -1,0 +1,21 @@
+{% if block.settings.body != blank %}<div class="rte">{{ block.settings.body }}</div>{% else %}{% if request.design_mode %}<span>{{ 'product.configure' | t }}</span>{% endif %}{% endif %}
+
+{% schema %}
+{
+  "name": "t:design.paragraph",
+  "tag": "div",
+  "settings": [
+    {
+      "type": "richtext",
+      "id": "body",
+      "label": "t:labels.description",
+      "default": "t:design.description_text"
+    }
+  ],
+  "presets": [
+    {
+      "name": "t:design.paragraph"
+    }
+  ]
+}
+{% endschema %}

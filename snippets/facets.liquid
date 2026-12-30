@@ -1,0 +1,61 @@
+{% doc %}
+@param {object} feed - Collection or search results.
+@param {string} uid - Parent section.
+@param {boolean} [searching] - Retain search terms.
+{% enddoc %}
+{% liquid
+  assign sorting = feed.sort_by | default: feed.default_sort_by
+  assign clear_url = feed.url
+  if searching
+    assign terms = search.terms | url_encode
+    assign clear_url = routes.search_url | append: '?q=' | append: terms
+  endif
+%}
+<form class="facets" data-range="{{ 'search.range' | t | escape }}" method="get" action="{% if searching %}{{ routes.search_url }}{% else %}{{ feed.url }}{% endif %}">
+  {% if searching %}<input name="q" type="hidden" value="{{ search.terms | escape }}">{% endif %}
+  {% for facet in feed.filters %}
+    {% assign id = uid | append: '-' | append: forloop.index %}
+    <details{% if facet.active_values.size > 0 or facet.min_value.value or facet.max_value.value %} open{% endif %}>
+      <summary>
+        {{ facet.label | escape }}
+        {% if facet.active_values.size > 0 %} ({{ facet.active_values.size }}){% endif %}
+      </summary>
+      <div class="choices">
+        {% case facet.type %}
+          {% when 'price_range' %}
+            <label for="from-{{ id }}">{{ 'search.min' | t }} ({{ cart.currency.iso_code }})</label>
+            <input id="from-{{ id }}" type="number" min="0" max="{{ facet.range_max | divided_by: 100.0 }}" step="any" name="{{ facet.min_value.param_name }}" {% if facet.min_value.value %}value="{{ facet.min_value.value | divided_by: 100.0 }}"{% endif %}>
+            <label for="to-{{ id }}">{{ 'search.max' | t }} ({{ cart.currency.iso_code }})</label>
+            <input id="to-{{ id }}" type="number" min="0" max="{{ facet.range_max | divided_by: 100.0 }}" step="any" name="{{ facet.max_value.param_name }}" placeholder="{{ facet.range_max | divided_by: 100.0 }}" {% if facet.max_value.value %}value="{{ facet.max_value.value | divided_by: 100.0 }}"{% endif %}>
+          {% when 'boolean', 'list' %}
+            {% for value in facet.values %}
+              <label for="filter-{{ id }}-{{ forloop.index }}" class="check">
+                <input id="filter-{{ id }}-{{ forloop.index }}" name="{{ value.param_name | escape }}" type="checkbox" value="{{ value.value | escape }}"{% if value.active %} checked{% elsif value.count == 0 %} disabled{% endif %}>
+                {{ value.label | escape }} ({{ value.count }})
+              </label>
+            {% endfor %}
+        {% endcase %}
+      </div>
+    </details>
+  {% endfor %}
+  {% if feed.sort_options.size > 0 %}
+    <label for="sort-{{ uid }}">{{ 'search.sort' | t }}</label>
+    <select id="sort-{{ uid }}" name="sort_by">
+      {% for option in feed.sort_options %}
+        <option value="{{ option.value | escape }}" {% if option.value == sorting %}selected{% endif %}>{{ option.name | escape }}</option>
+      {% endfor %}
+    </select>
+  {% endif %}
+  <div class="cluster">
+    <button class="button">{{ 'general.apply' | t }}</button>
+    <a href="{{ clear_url }}">{{ 'search.reset' | t }}</a>
+  </div>
+  {% for facet in feed.filters %}
+    {% for choice in facet.active_values %}
+      <a class="pill" href="{{ choice.url_to_remove }}">{{ choice.label | escape }} ×</a>
+    {% endfor %}
+    {% if facet.min_value.value or facet.max_value.value %}
+      <a class="pill" href="{{ facet.url_to_remove }}">{{ facet.label | escape }} ×</a>
+    {% endif %}
+  {% endfor %}
+</form>

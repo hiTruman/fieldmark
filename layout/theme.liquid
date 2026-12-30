@@ -1,0 +1,14 @@
+<!doctype html>
+<html lang="{{ request.locale.iso_code }}" dir="{{ request.locale.direction | default: 'ltr' }}">
+  <head>
+    {% render 'head' %}
+    <script src="{{ 'fieldmark.js' | asset_url }}" defer></script>
+    {{ content_for_header }}
+  </head>
+  <body>
+    <a class="skip button" href="#main">{{ 'general.skip' | t }}</a>
+    {% sections 'masthead' %}
+    <main id="main" tabindex="-1">{{ content_for_layout }}</main>
+    {% sections 'endmatter' %}
+  </body>
+</html>

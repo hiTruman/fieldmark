@@ -1,0 +1,14 @@
+{% doc %}
+@param {string} uid - Unique section identifier.
+{% enddoc %}
+{% assign news_id = 'News-' | append: uid %}
+{% form 'customer', id: news_id %}
+  <input type="hidden" name="contact[tags]" value="newsletter">
+  <label class="subhead" for="news-email-{{ uid }}">{{ 'general.news' | t }}</label>
+  <div class="pair">
+    <input id="news-email-{{ uid }}" type="email" name="contact[email]" autocomplete="email" placeholder="{{ 'forms.email' | t }}" required>
+    <button class="button">{{ 'general.subscribe' | t }}</button>
+  </div>
+  {% if form.posted_successfully? %}<p role="status">{{ 'general.subscribed' | t }}</p>{% endif %}
+  {{ form.errors | default_errors }}
+{% endform %}

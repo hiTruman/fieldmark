@@ -1,0 +1,523 @@
+{% liquid
+  assign items = section.settings.products
+  assign columns = items.size | default: 0
+  if items == blank
+    assign columns = 3
+  endif
+%}
+{% if items != blank or request.design_mode or request.visual_preview_mode %}
+<section class="wrap compare fm" {% render 'section-layout', panel: section %}>
+  <div class="heading">
+    {% assign fallback = 'product.compare' | t %}
+    <h2 id="matrix-{{ section.id }}">{{ section.settings.heading | default: fallback | escape }}</h2>
+    {% if items.size > 1 %}
+      <label for="different-{{ section.id }}" class="check" hidden data-only>
+        <input id="different-{{ section.id }}" type="checkbox">
+        <span>{{ 'product.differences' | t }}</span>
+      </label>
+    {% endif %}
+  </div>
+  <div class="matrix" role="region" tabindex="0" aria-labelledby="matrix-{{ section.id }}">
+    <table aria-labelledby="matrix-{{ section.id }}">
+      <thead>
+        <tr>
+          <th scope="col">{{ 'product.model' | t }}</th>
+          {% for item in items %}
+            <th scope="col">
+              <a class="matrix-item" href="{{ item.url }}">
+                {% render 'picture', image: item.featured_image, fallback: item.title, sizes: '200px' %}
+                {{ item.title | escape }} ↗
+              </a>
+            </th>
+          {% else %}
+            {% for i in (1..columns) %}
+              <th scope="col">
+                <div class="matrix-item">
+                  {% assign sample = 'product-' | append: i %}
+                  {% render 'picture', placeholder: sample %}
+                  {{ 'product.example' | t }}
+                </div>
+              </th>
+            {% endfor %}
+          {% endfor %}
+        </tr>
+      </thead>
+      <tbody>
+        {% if items != blank %}
+          <tr>
+            <th scope="row">{{ 'product.price' | t }}</th>
+            {% for item in items %}
+              <td>
+                {{ item.price_min | money }}{% if item.price_varies %} – {{ item.price_max | money }}{% endif %}
+                {% assign choice = item.selected_or_first_available_variant %}
+                {% if choice.unit_price and item.price_varies == false %}<small>{{ choice.unit_price | unit_price_with_measurement: choice.unit_price_measurement }}</small>{% endif %}
+              </td>
+            {% endfor %}
+          </tr>
+          <tr>
+            <th scope="row">{{ 'product.availability' | t }}</th>
+            {% for item in items %}
+              <td>{% if item.available %}{{ 'product.available' | t }}{% else %}{{ 'product.sold' | t }}{% endif %}</td>
+            {% endfor %}
+          </tr>
+          {% if section.settings.options %}
+            <tr>
+              <th scope="row">{{ 'product.options' | t }}</th>
+              {% for item in items %}
+                <td>
+                  {% unless item.has_only_default_variant %}
+                    {% for option in item.options_with_values %}<div>{{ option.name | escape }} · {{ option.values.size }}</div>{% endfor %}
+                  {% else %}
+                    —
+                  {% endunless %}
+                </td>
+              {% endfor %}
+            </tr>
+          {% endif %}
+        {% endif %}
+        {% for block in section.blocks %}
+          {% assign matched = false %}
+          {% capture cells %}
+            {% for item in items %}
+              {% liquid
+                assign val = nil
+                case block.settings.source
+                  when 'sku'
+                    assign val = item.selected_or_first_available_variant.sku
+                  when 'weight'
+                    assign weight = item.selected_or_first_available_variant.weight
+                    if weight > 0
+                      assign val = weight | weight_with_unit
+                    endif
+                  when 'type'
+                    assign val = item.type
+                  when 'vendor'
+                    assign val = item.vendor
+                  else
+                    for i in (1..4)
+                      assign key = 'product_' | append: i
+                      if block.settings[key].id == item.id
+                        assign key = 'value_' | append: i
+                        assign val = block.settings[key]
+                        break
+                      endif
+                    endfor
+                endcase
+                if val != blank
+                  assign matched = true
+                endif
+              %}
+              <td>{{ val | default: '—' | escape }}</td>
+            {% endfor %}
+          {% endcapture %}
+          {% assign row_label = block.settings.label %}
+          {% case block.settings.source %}
+            {% when 'sku' %}{% assign row_label = 'product.sku' | t %}
+            {% when 'weight' %}{% assign row_label = 'product.weight' | t %}
+            {% when 'vendor' %}{% assign row_label = 'product.vendor' | t %}
+            {% when 'type' %}{% assign row_label = 'product.type' | t %}
+          {% endcase %}
+          {% if matched or request.design_mode %}
+            <tr {{ block.shopify_attributes }}>
+              <th scope="row">{{ row_label | escape }}</th>
+              {% if matched %}{{ cells }}{% else %}<td colspan="{{ columns }}">{{ 'product.assigned' | t }}</td>{% endif %}
+            </tr>
+          {% endif %}
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  <p hidden data-equal role="status">{{ 'product.equal' | t }}</p>
+</section>
+{% endif %}
+
+{% schema %}
+{
+  "name": "t:labels.product_comparison",
+  "settings": [
+    {
+      "type": "header",
+      "content": "t:design.content"
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "t:labels.heading",
+      "default": "t:labels.compare_the_details"
+    },
+    {
+      "type": "product_list",
+      "id": "products",
+      "label": "t:labels.products",
+      "limit": 4
+    },
+    {
+      "type": "checkbox",
+      "id": "options",
+      "label": "t:labels.show_option_summary",
+      "default": true
+    },
+    {
+      "type": "header",
+      "content": "t:design.layout"
+    },
+    {
+      "type": "select",
+      "id": "content_width",
+      "label": "t:design.content_width",
+      "default": "theme",
+      "options": [
+        {
+          "value": "theme",
+          "label": "t:choices.theme"
+        },
+        {
+          "value": "full",
+          "label": "t:choices.full"
+        }
+      ]
+    },
+    {
+      "type": "select",
+      "id": "item_gap",
+      "label": "t:design.item_gap",
+      "default": "theme",
+      "options": [
+        {
+          "value": "theme",
+          "label": "t:choices.theme"
+        },
+        {
+          "value": "small",
+          "label": "t:choices.small"
+        },
+        {
+          "value": "medium",
+          "label": "t:choices.medium"
+        },
+        {
+          "value": "large",
+          "label": "t:choices.large"
+        }
+      ]
+    },
+    {
+      "type": "select",
+      "id": "content_alignment",
+      "label": "t:design.content_alignment",
+      "default": "start",
+      "options": [
+        {
+          "value": "start",
+          "label": "t:choices.start"
+        },
+        {
+          "value": "center",
+          "label": "t:choices.center"
+        },
+        {
+          "value": "end",
+          "label": "t:choices.end"
+        }
+      ]
+    },
+    {
+      "type": "header",
+      "content": "t:labels.typography"
+    },
+    {
+      "type": "select",
+      "id": "heading_size",
+      "label": "t:design.heading_size",
+      "default": "auto",
+      "options": [
+        {
+          "value": "auto",
+          "label": "t:choices.auto"
+        },
+        {
+          "value": "small",
+          "label": "t:choices.small"
+        },
+        {
+          "value": "medium",
+          "label": "t:choices.medium"
+        },
+        {
+          "value": "large",
+          "label": "t:choices.large"
+        }
+      ]
+    },
+    {
+      "type": "header",
+      "content": "t:labels.colors"
+    },
+    {
+      "type": "select",
+      "id": "surface",
+      "label": "t:design.surface",
+      "default": "base",
+      "options": [
+        {
+          "value": "base",
+          "label": "t:choices.base"
+        },
+        {
+          "value": "inverse",
+          "label": "t:choices.inverse"
+        },
+        {
+          "value": "accent",
+          "label": "t:choices.accent"
+        }
+      ]
+    },
+    {
+      "type": "header",
+      "content": "t:design.spacing"
+    },
+    {
+      "type": "select",
+      "id": "spacing_mode",
+      "label": "t:design.spacing_mode",
+      "default": "theme",
+      "options": [
+        {
+          "value": "theme",
+          "label": "t:choices.theme"
+        },
+        {
+          "value": "custom",
+          "label": "t:choices.custom"
+        }
+      ]
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "label": "t:design.padding_top",
+      "default": 40,
+      "min": 0,
+      "max": 160,
+      "step": 4,
+      "unit": "px",
+      "visible_if": "{{ section.settings.spacing_mode == 'custom' }}"
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "label": "t:design.padding_bottom",
+      "default": 40,
+      "min": 0,
+      "max": 160,
+      "step": 4,
+      "unit": "px",
+      "visible_if": "{{ section.settings.spacing_mode == 'custom' }}"
+    },
+    {
+      "type": "header",
+      "content": "t:design.mobile"
+    },
+    {
+      "type": "paragraph",
+      "content": "t:design.mobile_help"
+    },
+    {
+      "type": "select",
+      "id": "alignment_mobile",
+      "label": "t:design.alignment_mobile",
+      "default": "inherit",
+      "options": [
+        {
+          "value": "inherit",
+          "label": "t:choices.inherit"
+        },
+        {
+          "value": "start",
+          "label": "t:choices.start"
+        },
+        {
+          "value": "center",
+          "label": "t:choices.center"
+        },
+        {
+          "value": "end",
+          "label": "t:choices.end"
+        }
+      ]
+    },
+    {
+      "type": "select",
+      "id": "heading_size_mobile",
+      "label": "t:design.heading_size_mobile",
+      "default": "auto",
+      "options": [
+        {
+          "value": "auto",
+          "label": "t:choices.auto"
+        },
+        {
+          "value": "small",
+          "label": "t:choices.small"
+        },
+        {
+          "value": "medium",
+          "label": "t:choices.medium"
+        },
+        {
+          "value": "large",
+          "label": "t:choices.large"
+        }
+      ]
+    },
+    {
+      "type": "checkbox",
+      "id": "custom_mobile_spacing",
+      "label": "t:design.custom_mobile_spacing",
+      "default": false,
+      "info": "t:design.mobile_spacing_help"
+    },
+    {
+      "type": "range",
+      "id": "padding_top_mobile",
+      "label": "t:design.padding_top_mobile",
+      "default": 24,
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "visible_if": "{{ section.settings.custom_mobile_spacing }}"
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom_mobile",
+      "label": "t:design.padding_bottom_mobile",
+      "default": 24,
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "visible_if": "{{ section.settings.custom_mobile_spacing }}"
+    },
+    {
+      "type": "header",
+      "content": "t:design.advanced"
+    },
+    {
+      "type": "select",
+      "id": "show_on",
+      "label": "t:design.show_on",
+      "default": "all",
+      "options": [
+        {
+          "value": "all",
+          "label": "t:choices.all"
+        },
+        {
+          "value": "desktop",
+          "label": "t:choices.desktop"
+        },
+        {
+          "value": "mobile",
+          "label": "t:choices.mobile"
+        }
+      ]
+    }
+  ],
+  "blocks": [
+    {
+      "type": "row",
+      "name": "t:labels.specification",
+      "settings": [
+        {
+          "type": "text",
+          "id": "label",
+          "label": "t:labels.row_heading",
+          "default": "t:labels.material",
+          "visible_if": "{{ block.settings.source == 'assigned' }}"
+        },
+        {
+          "type": "select",
+          "id": "source",
+          "label": "t:design.source",
+          "default": "assigned",
+          "options": [
+            {
+              "value": "assigned",
+              "label": "t:choices.assigned"
+            },
+            {
+              "value": "sku",
+              "label": "t:choices.sku"
+            },
+            {
+              "value": "weight",
+              "label": "t:choices.weight"
+            },
+            {
+              "value": "vendor",
+              "label": "t:choices.vendor"
+            },
+            {
+              "value": "type",
+              "label": "t:choices.type"
+            }
+          ],
+          "info": "t:design.binding_help"
+        },
+        {
+          "type": "product",
+          "id": "product_1",
+          "label": "t:design.map_one"
+        },
+        {
+          "type": "text",
+          "id": "value_1",
+          "label": "t:labels.first_product_value",
+          "visible_if": "{{ block.settings.source == 'assigned' }}"
+        },
+        {
+          "type": "product",
+          "id": "product_2",
+          "label": "t:design.map_two"
+        },
+        {
+          "type": "text",
+          "id": "value_2",
+          "label": "t:labels.second_product_value",
+          "visible_if": "{{ block.settings.source == 'assigned' }}"
+        },
+        {
+          "type": "product",
+          "id": "product_3",
+          "label": "t:design.map_three"
+        },
+        {
+          "type": "text",
+          "id": "value_3",
+          "label": "t:labels.third_product_value",
+          "visible_if": "{{ block.settings.source == 'assigned' }}"
+        },
+        {
+          "type": "product",
+          "id": "product_4",
+          "label": "t:design.map_four"
+        },
+        {
+          "type": "text",
+          "id": "value_4",
+          "label": "t:labels.fourth_product_value",
+          "visible_if": "{{ block.settings.source == 'assigned' }}"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "t:labels.product_comparison",
+      "blocks": []
+    }
+  ]
+}
+{% endschema %}

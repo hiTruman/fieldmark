@@ -1,0 +1,252 @@
+{% capture slot %}{% render 'image-sizes', panel: section, grid: true %}{% endcapture %}
+<section class="wrap fm" {% render 'section-layout', panel: section %}>
+  <h1>{{ 'search.title' | t }}</h1>
+  {% render 'search-box', uid: section.id %}
+  {% if search.performed %}
+    <div class="catalog">
+      {% render 'facets', feed: search, uid: section.id, searching: true %}
+      {% paginate search.results by 24 %}
+        <div>
+          <p>{{ 'search.count' | t: number: search.results_count }} · {{ search.terms | escape }}</p>
+          <div class="grid">
+            {% for item in search.results %}
+              {% case item.object_type %}
+                {% when 'product' %}
+                  {% render 'card', item: item, sizes: slot, uid: section.id, position: forloop.index, priority: forloop.first %}
+                {% when 'article', 'page' %}
+                  <a class="entry" href="{{ item.url }}">
+                    {% if item.image %}{% render 'picture', image: item.image, fallback: item.title, sizes: slot %}{% endif %}
+                    <span class="eyebrow">{% if item.object_type == 'page' %}{{ 'search.page' | t }}{% else %}{{ 'search.article' | t }}{% endif %}</span>
+                    <span class="subhead">{{ item.title | escape }}</span>
+                    {{ item.content | strip_html | truncatewords: 20 | escape }}
+                  </a>
+              {% endcase %}
+            {% else %}
+              <p class="span">{{ 'search.empty' | t }}</p>
+            {% endfor %}
+          </div>
+          {% render 'page-links', pager: paginate %}
+        </div>
+      {% endpaginate %}
+    </div>
+  {% endif %}
+</section>
+
+{% schema %}
+{
+  "name": "t:labels.search_results",
+  "settings": [
+    {
+      "type": "header",
+      "content": "t:design.layout"
+    },
+    {
+      "type": "select",
+      "id": "content_width",
+      "label": "t:design.content_width",
+      "default": "theme",
+      "options": [
+        {
+          "value": "theme",
+          "label": "t:choices.theme"
+        },
+        {
+          "value": "full",
+          "label": "t:choices.full"
+        }
+      ]
+    },
+    {
+      "type": "select",
+      "id": "item_gap",
+      "label": "t:design.item_gap",
+      "default": "theme",
+      "options": [
+        {
+          "value": "theme",
+          "label": "t:choices.theme"
+        },
+        {
+          "value": "small",
+          "label": "t:choices.small"
+        },
+        {
+          "value": "medium",
+          "label": "t:choices.medium"
+        },
+        {
+          "value": "large",
+          "label": "t:choices.large"
+        }
+      ]
+    },
+    {
+      "type": "select",
+      "id": "columns_desktop",
+      "label": "t:design.columns_desktop",
+      "default": "3",
+      "options": [
+        {
+          "value": "1",
+          "label": "t:choices.one"
+        },
+        {
+          "value": "2",
+          "label": "t:choices.two"
+        },
+        {
+          "value": "3",
+          "label": "t:choices.three"
+        },
+        {
+          "value": "4",
+          "label": "t:choices.four"
+        },
+        {
+          "value": "5",
+          "label": "t:choices.five"
+        }
+      ]
+    },
+    {
+      "type": "select",
+      "id": "layout_desktop",
+      "label": "t:design.layout_desktop",
+      "default": "sidebar",
+      "options": [
+        {
+          "value": "sidebar",
+          "label": "t:choices.sidebar"
+        },
+        {
+          "value": "above",
+          "label": "t:choices.above"
+        }
+      ]
+    },
+    {
+      "type": "header",
+      "content": "t:labels.colors"
+    },
+    {
+      "type": "select",
+      "id": "surface",
+      "label": "t:design.surface",
+      "default": "base",
+      "options": [
+        {
+          "value": "base",
+          "label": "t:choices.base"
+        },
+        {
+          "value": "inverse",
+          "label": "t:choices.inverse"
+        },
+        {
+          "value": "accent",
+          "label": "t:choices.accent"
+        }
+      ]
+    },
+    {
+      "type": "header",
+      "content": "t:design.spacing"
+    },
+    {
+      "type": "select",
+      "id": "spacing_mode",
+      "label": "t:design.spacing_mode",
+      "default": "theme",
+      "options": [
+        {
+          "value": "theme",
+          "label": "t:choices.theme"
+        },
+        {
+          "value": "custom",
+          "label": "t:choices.custom"
+        }
+      ]
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "label": "t:design.padding_top",
+      "default": 40,
+      "min": 0,
+      "max": 160,
+      "step": 4,
+      "unit": "px",
+      "visible_if": "{{ section.settings.spacing_mode == 'custom' }}"
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "label": "t:design.padding_bottom",
+      "default": 40,
+      "min": 0,
+      "max": 160,
+      "step": 4,
+      "unit": "px",
+      "visible_if": "{{ section.settings.spacing_mode == 'custom' }}"
+    },
+    {
+      "type": "header",
+      "content": "t:design.mobile"
+    },
+    {
+      "type": "paragraph",
+      "content": "t:design.mobile_help"
+    },
+    {
+      "type": "select",
+      "id": "columns_mobile",
+      "label": "t:design.columns_mobile",
+      "default": "auto",
+      "options": [
+        {
+          "value": "auto",
+          "label": "t:choices.auto"
+        },
+        {
+          "value": "1",
+          "label": "t:choices.one"
+        },
+        {
+          "value": "2",
+          "label": "t:choices.two"
+        }
+      ]
+    },
+    {
+      "type": "checkbox",
+      "id": "custom_mobile_spacing",
+      "label": "t:design.custom_mobile_spacing",
+      "default": false,
+      "info": "t:design.mobile_spacing_help"
+    },
+    {
+      "type": "range",
+      "id": "padding_top_mobile",
+      "label": "t:design.padding_top_mobile",
+      "default": 24,
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "visible_if": "{{ section.settings.custom_mobile_spacing }}"
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom_mobile",
+      "label": "t:design.padding_bottom_mobile",
+      "default": 24,
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "visible_if": "{{ section.settings.custom_mobile_spacing }}"
+    }
+  ]
+}
+{% endschema %}

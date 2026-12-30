@@ -1,0 +1,248 @@
+<div class="wrap fm" {% render 'section-layout', panel: section %}>
+  <h1>{{ 'cart.title' | t }}</h1>
+  {% if cart.empty? %}
+    <p>{{ 'cart.empty' | t }}</p>
+    <a class="button" href="{{ routes.all_products_collection_url }}">{{ 'general.shop' | t }}</a>
+  {% else %}
+    <form method="post" action="{{ routes.cart_url }}" class="basket" data-update="{{ routes.cart_update_url }}.js">
+      <div>
+        {% for line in cart.items %}
+          <article class="line">
+            {% if line.image %}
+              <a href="{{ line.url }}">{% render 'picture', image: line.image, fallback: line.title, sizes: '140px', priority: forloop.first %}</a>
+            {% else %}
+              <div></div>
+            {% endif %}
+            <div>
+              <h2 class="subhead"><a href="{{ line.url }}">{{ line.title | default: line.product.title | escape }}</a></h2>
+              {% unless line.product.has_only_default_variant %}
+                {% for pair in line.options_with_values %}
+                  <div>{{ pair.name | escape }} · {{ pair.value | escape }}</div>
+                {% endfor %}
+              {% endunless %}
+              {% if line.selling_plan_allocation %}
+                <p>{{ line.selling_plan_allocation.selling_plan.name | escape }}</p>
+              {% endif %}
+              {% for property in line.properties %}
+                {% assign initial = property.first | slice: 0 %}
+                {% if property.last != blank and initial != '_' %}
+                  <div>{{ property.first | escape }} · {{ property.last | escape }}</div>
+                {% endif %}
+              {% endfor %}
+              <div>
+                {% if line.original_price > line.final_price %}<s>{{ line.original_price | money }}</s>{% endif %}
+                {{ line.final_price | money }}
+              </div>
+              {% if line.unit_price %}<small>{{ line.unit_price | unit_price_with_measurement: line.unit_price_measurement }}</small>{% endif %}
+              {% for deal in line.line_level_discount_allocations %}
+                <p>{{ deal.discount_application.title | escape }} −{{ deal.amount | money }}</p>
+              {% endfor %}
+              <div class="cluster">
+                <label for="qty-{{ forloop.index }}">{{ 'cart.quantity' | t }}</label>
+                {% if line.instructions.can_update_quantity == false %}
+                  <input id="qty-{{ forloop.index }}" type="number" name="updates[]" value="{{ line.quantity }}" readonly>
+                {% else %}
+                  <input data-line="{{ line.key | escape }}" id="qty-{{ forloop.index }}" type="number" name="updates[]" value="{{ line.quantity }}" min="{{ line.variant.quantity_rule.min | default: 1 }}" step="{{ line.variant.quantity_rule.increment | default: 1 }}"{% if line.variant.quantity_rule.max %} max="{{ line.variant.quantity_rule.max }}"{% endif %} required>
+                  {% if line.variant.quantity_rule.min > 1 or line.variant.quantity_rule.increment > 1 %}
+                    <small>{{ 'cart.rules' | t: min: line.variant.quantity_rule.min, step: line.variant.quantity_rule.increment }}</small>
+                  {% endif %}
+                  {% if line.variant.quantity_rule.max %}<small>{{ 'cart.max' | t: max: line.variant.quantity_rule.max }}</small>{% endif %}
+                {% endif %}
+                {% unless line.instructions.can_remove == false %}
+                  <a aria-label="{{ 'cart.remove' | t | escape }} · {{ line.title | escape }}" href="{{ line.url_to_remove }}">{{ 'cart.remove' | t }}</a>
+                {% endunless %}
+              </div>
+            </div>
+            <strong>{{ line.final_line_price | money }}</strong>
+          </article>
+        {% endfor %}
+      </div>
+      <div class="summary">
+        <label for="order-note">{{ 'cart.note' | t }}</label>
+        <textarea name="note" id="order-note">{{ cart.note | escape }}</textarea>
+        <p data-cart-error role="alert" tabindex="-1" hidden>{{ 'cart.error' | t }}</p>
+        <button class="under" type="submit" name="update">{{ 'cart.update' | t }}</button>
+        {% for deal in cart.cart_level_discount_applications %}
+          <p>{{ deal.title | escape }} −{{ deal.total_allocated_amount | money }}</p>
+        {% endfor %}
+        <div class="heading subhead"><span>{{ 'cart.total' | t }}</span>{{ cart.total_price | money_with_currency }}</div>
+        {% if cart.taxes_included %}<small>{{ 'product.tax' | t }}</small>{% endif %}
+        <button class="button" type="submit" name="checkout">{{ 'cart.checkout' | t }}</button>
+        {% if additional_checkout_buttons %}
+          <div class="instant">{{ content_for_additional_checkout_buttons }}</div>
+        {% endif %}
+      </div>
+    </form>
+  {% endif %}
+</div>
+
+{% schema %}
+{
+  "name": "t:labels.cart",
+  "settings": [
+    {
+      "type": "header",
+      "content": "t:design.layout"
+    },
+    {
+      "type": "select",
+      "id": "content_width",
+      "label": "t:design.content_width",
+      "default": "theme",
+      "options": [
+        {
+          "value": "theme",
+          "label": "t:choices.theme"
+        },
+        {
+          "value": "full",
+          "label": "t:choices.full"
+        }
+      ]
+    },
+    {
+      "type": "select",
+      "id": "item_gap",
+      "label": "t:design.item_gap",
+      "default": "theme",
+      "options": [
+        {
+          "value": "theme",
+          "label": "t:choices.theme"
+        },
+        {
+          "value": "small",
+          "label": "t:choices.small"
+        },
+        {
+          "value": "medium",
+          "label": "t:choices.medium"
+        },
+        {
+          "value": "large",
+          "label": "t:choices.large"
+        }
+      ]
+    },
+    {
+      "type": "select",
+      "id": "layout_desktop",
+      "label": "t:design.layout_desktop",
+      "default": "inline",
+      "options": [
+        {
+          "value": "inline",
+          "label": "t:choices.inline"
+        },
+        {
+          "value": "stack",
+          "label": "t:choices.stack"
+        }
+      ]
+    },
+    {
+      "type": "header",
+      "content": "t:labels.colors"
+    },
+    {
+      "type": "select",
+      "id": "surface",
+      "label": "t:design.surface",
+      "default": "base",
+      "options": [
+        {
+          "value": "base",
+          "label": "t:choices.base"
+        },
+        {
+          "value": "inverse",
+          "label": "t:choices.inverse"
+        },
+        {
+          "value": "accent",
+          "label": "t:choices.accent"
+        }
+      ]
+    },
+    {
+      "type": "header",
+      "content": "t:design.spacing"
+    },
+    {
+      "type": "select",
+      "id": "spacing_mode",
+      "label": "t:design.spacing_mode",
+      "default": "theme",
+      "options": [
+        {
+          "value": "theme",
+          "label": "t:choices.theme"
+        },
+        {
+          "value": "custom",
+          "label": "t:choices.custom"
+        }
+      ]
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "label": "t:design.padding_top",
+      "default": 40,
+      "min": 0,
+      "max": 160,
+      "step": 4,
+      "unit": "px",
+      "visible_if": "{{ section.settings.spacing_mode == 'custom' }}"
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "label": "t:design.padding_bottom",
+      "default": 40,
+      "min": 0,
+      "max": 160,
+      "step": 4,
+      "unit": "px",
+      "visible_if": "{{ section.settings.spacing_mode == 'custom' }}"
+    },
+    {
+      "type": "header",
+      "content": "t:design.mobile"
+    },
+    {
+      "type": "paragraph",
+      "content": "t:design.mobile_help"
+    },
+    {
+      "type": "checkbox",
+      "id": "custom_mobile_spacing",
+      "label": "t:design.custom_mobile_spacing",
+      "default": false,
+      "info": "t:design.mobile_spacing_help"
+    },
+    {
+      "type": "range",
+      "id": "padding_top_mobile",
+      "label": "t:design.padding_top_mobile",
+      "default": 24,
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "visible_if": "{{ section.settings.custom_mobile_spacing }}"
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom_mobile",
+      "label": "t:design.padding_bottom_mobile",
+      "default": 24,
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "visible_if": "{{ section.settings.custom_mobile_spacing }}"
+    }
+  ]
+}
+{% endschema %}

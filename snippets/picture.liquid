@@ -1,0 +1,34 @@
+{% doc %}
+@param {image} [image] - Image from the merchant.
+@param {image} [mobile] - Optional smaller-screen crop.
+@param {string} [fallback] - Accessible alternative.
+@param {string} [sizes] - CSS slot widths.
+@param {boolean} [priority] - First visible image.
+@param {string} [placeholder] - Empty state.
+{% enddoc %}
+{% assign image = image | default: mobile %}
+{% if image != blank %}
+  {% liquid
+    assign alt = image.alt | default: fallback | default: ''
+    assign slot = sizes | default: '100vw'
+    assign loading = 'lazy'
+    assign rank = 'auto'
+    if priority
+      assign loading = 'eager'
+      assign rank = 'high'
+    endif
+    assign width = image.width | at_most: 2400
+  %}
+  {% capture picture_tag %}{{ image | image_url: width: width | image_tag: alt: alt, widths: '160, 320, 480, 640, 800, 1080, 1440, 1800, 2160, 2400', sizes: slot, loading: loading, fetchpriority: rank }}{% endcapture %}
+  {% if mobile != blank %}
+    <picture style="--focus: {{ mobile.presentation.focal_point | default: '50% 50%' }}">
+      <source media="(850px > width)" sizes="100vw" width="{{ mobile.width }}" height="{{ mobile.height }}"
+        srcset="{{ mobile | image_url: width: 375 }} 375w, {{ mobile | image_url: width: 750 }} 750w, {{ mobile | image_url: width: 1100 }} 1100w, {{ mobile | image_url: width: 1700 }} 1700w">
+      {{ picture_tag }}
+    </picture>
+  {% else %}
+    {{ picture_tag }}
+  {% endif %}
+{% else %}
+  <div aria-hidden="true" class="placeholder">{{ placeholder | default: 'product-1' | placeholder_svg_tag }}</div>
+{% endif %}

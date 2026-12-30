@@ -1,0 +1,24 @@
+{% doc %}
+@param {object} medium - Product media.
+@param {string} title - Fallback text.
+@param {boolean} [priority] - Active product media.
+@param {string} sizes - Width hints for product images.
+{% enddoc %}
+<div class="medium">
+  {% case medium.media_type %}
+    {% when 'image' %}
+      {% render 'picture', image: medium.preview_image, fallback: title, sizes: sizes, priority: priority %}
+    {% when 'external_video' %}
+      {% if medium.host == 'youtube' %}
+        {{ medium | external_video_url: enablejsapi: 1 | external_video_tag: loading: 'lazy', title: title }}
+      {% else %}
+        {{ medium | external_video_tag: loading: 'lazy', title: title }}
+      {% endif %}
+    {% when 'video' %}
+      {{ medium | video_tag: controls: true, preload: 'none', image_size: '900x' }}
+    {% when 'model' %}
+      {{ medium | model_viewer_tag: reveal: 'interaction', toggleable: true, image_size: '900x' }}
+      <button type="button" class="button" data-shopify-xr data-shopify-model3d-id="{{ medium.id }}" data-shopify-title="{{ title | escape }}" data-shopify-xr-hidden>{{ 'product.xr' | t }}</button>
+      <script type="application/json" data-xr>{{ medium | json }}</script>
+  {% endcase %}
+</div>

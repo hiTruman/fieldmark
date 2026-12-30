@@ -1,0 +1,35 @@
+{% if block.settings.image %}
+  {% assign alt = block.settings.label | default: block.settings.image.alt | strip %}
+  {% if block.settings.url != blank and alt != blank %}<a href="{{ block.settings.url | escape }}" aria-label="{{ alt | escape }}">{% endif %}
+  {% render 'picture', image: block.settings.image, fallback: alt, sizes: '200px' %}
+  {% if block.settings.url != blank and alt != blank %}</a>{% endif %}
+{% else %}{% if request.design_mode %}<span>{{ 'product.configure' | t }}</span>{% endif %}{% endif %}
+
+{% schema %}
+{
+  "name": "t:design.logo",
+  "tag": "div",
+  "settings": [
+    {
+      "type": "image_picker",
+      "id": "image",
+      "label": "t:labels.image"
+    },
+    {
+      "type": "text",
+      "id": "label",
+      "label": "t:labels.brand"
+    },
+    {
+      "type": "url",
+      "id": "url",
+      "label": "t:labels.button_link"
+    }
+  ],
+  "presets": [
+    {
+      "name": "t:design.logo"
+    }
+  ]
+}
+{% endschema %}
