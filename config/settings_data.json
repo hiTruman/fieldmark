@@ -1,88 +1,12 @@
+/*
+ * ------------------------------------------------------------
+ * IMPORTANT: The contents of this file are auto-generated.
+ *
+ * This file may be updated by the Shopify admin theme editor
+ * or related systems. Please exercise caution as any changes
+ * made to this file may be overwritten.
+ * ------------------------------------------------------------
+ */
 {
-  "current": {
-    "logo_width": 132,
-    "paper": "#faf9f4",
-    "ink": "#182b28",
-    "action": "#18463e",
-    "contrast": "#ffffff",
-    "highlight": "#e1f681",
-    "mark": "#172c24",
-    "display_font": "archivo_n6",
-    "body_font": "work_sans_n4",
-    "vendor": true,
-    "card_options": true,
-    "layout_mode": "custom",
-    "page_width": 1600,
-    "narrow_width": 800,
-    "page_padding": 48,
-    "section_spacing": 40,
-    "grid_gap": 24,
-    "page_padding_mobile": 20,
-    "section_spacing_mobile": 24,
-    "grid_gap_mobile": 12,
-    "heading_scale": 100,
-    "heading_scale_mobile": 100,
-    "body_size": 16,
-    "body_leading": "standard",
-    "tracking": "standard",
-    "button_shape": "rounded",
-    "button_size": "medium",
-    "button_text_style": "emphasis",
-    "input_shape": "rounded",
-    "input_size": "medium",
-    "border_width": 1,
-    "button_hover": true,
-    "card_ratio": "portrait",
-    "card_fit": "contain",
-    "image_radius": 4,
-    "card_alignment": "start",
-    "second_image": false,
-    "show_sale": true,
-    "show_sold": true,
-    "quick_add": false
-  },
-  "presets": {
-    "Fieldmark": {
-      "logo_width": 132,
-      "paper": "#faf9f4",
-      "ink": "#182b28",
-      "action": "#18463e",
-      "contrast": "#ffffff",
-      "highlight": "#e1f681",
-      "mark": "#172c24",
-      "display_font": "archivo_n6",
-      "body_font": "work_sans_n4",
-      "vendor": true,
-      "card_options": true,
-      "layout_mode": "custom",
-      "page_width": 1600,
-      "narrow_width": 800,
-      "page_padding": 48,
-      "section_spacing": 40,
-      "grid_gap": 24,
-      "page_padding_mobile": 20,
-      "section_spacing_mobile": 24,
-      "grid_gap_mobile": 12,
-      "heading_scale": 100,
-      "heading_scale_mobile": 100,
-      "body_size": 16,
-      "body_leading": "standard",
-      "tracking": "standard",
-      "button_shape": "rounded",
-      "button_size": "medium",
-      "button_text_style": "emphasis",
-      "input_shape": "rounded",
-      "input_size": "medium",
-      "border_width": 1,
-      "button_hover": true,
-      "card_ratio": "portrait",
-      "card_fit": "contain",
-      "image_radius": 4,
-      "card_alignment": "start",
-      "second_image": false,
-      "show_sale": true,
-      "show_sold": true,
-      "quick_add": false
-    }
-  }
+  "current": {}
 }
